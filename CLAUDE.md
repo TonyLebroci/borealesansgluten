@@ -48,8 +48,11 @@ document `.docx` récapitulant ces éléments a été livré à Tony pour le che
   `action` FormSubmit) et confirmer le courriel FormSubmit au premier envoi réel.
 - Email Routing / courriel professionnel, Google Search Console, fiche Google Business (aucun
   démarré à ce jour).
-- Manuel du propriétaire et liste « Ce qui te reste à faire » écrits le 2026-11-17 (dans `Livrables/`,
-  hors git) : à remettre à Phil au souper.
+- Manuel du propriétaire écrit le 2026-11-17 (`Livrables/Manuel du propriétaire.md` et son PDF, hors
+  git), à remettre à Phil au souper. **Une seule note pour Phil** (demande de Tony, 2026-11-17) : tout ce
+  qui lui est remis va dans ce manuel, jamais dans une deuxième note.
+- **Hébergement : le Worker tourne sur le compte Cloudflare de Tony** (confirmé par Tony le 2026-11-17).
+  La mention plus haut d'un compte Cloudflare du client est dépassée.
 
 ## Repository layout
 
