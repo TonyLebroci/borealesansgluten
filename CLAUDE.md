@@ -48,7 +48,8 @@ document `.docx` récapitulant ces éléments a été livré à Tony pour le che
   `action` FormSubmit) et confirmer le courriel FormSubmit au premier envoi réel.
 - Email Routing / courriel professionnel, Google Search Console, fiche Google Business (aucun
   démarré à ce jour).
-- Livrer le manuel du propriétaire à Tony/Philippe une fois le contenu finalisé.
+- Manuel du propriétaire et liste « Ce qui te reste à faire » écrits le 2026-11-17 (dans `Livrables/`,
+  hors git) : à remettre à Phil au souper.
 
 ## Repository layout
 
@@ -56,6 +57,8 @@ document `.docx` récapitulant ces éléments a été livré à Tony pour le che
 - `medias-sources/` — originaux renommés, jamais servis (`logo.jpg`, `hero-action-*.jpg`,
   `plat-*.jpg`, issus de `Photos/`).
 - `outils/convertir-images.py` — redimensionne + convertit en WebP (voir section Images).
+- `outils/note-vers-pdf.py` — fait le PDF imprimable d'un livrable (`Livrables/*.md`, hors git), sans
+  la propriété du haut ni les commentaires `%% … %%` ; imprime avec Google Chrome sans tête.
 - `wrangler.jsonc` — config de déploiement Cloudflare Workers (racine du dépôt, non publié).
 - `Photos/` — dépôt brut fourni par Tony, dans `.gitignore`, jamais publié.
 - `Appels/` — une note résumée par appel avec le client (`AAAA-MM-JJ Appel avec Phil.md`), exclue
