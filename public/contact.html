@@ -58,10 +58,10 @@
         <div>
           <h2>Planifions votre soirée</h2>
           <!--
-            Destination : la boîte Zoho du chef (depuis le 2026-11-07). Changer d'adresse
-            demande une nouvelle activation FormSubmit (courriel de confirmation au premier envoi).
+            Envoi par le Worker du site (/envoyer, src/index.js) vers la boîte Zoho du chef.
+            Les champs _next, _subject et _captcha servent au secours FormSubmit (js/main.js).
           -->
-          <form class="contact-form" action="https://formsubmit.co/phil@borealesansgluten.ca" method="POST">
+          <form class="contact-form" action="/envoyer" method="POST">
             <input type="hidden" name="_next" value="https://xn--boralesansgluten-dqb.ca/contact.html?envoye=1" />
             <input type="hidden" name="_subject" value="Nouvelle demande de réservation — Boréale sans gluten" />
             <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />

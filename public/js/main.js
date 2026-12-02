@@ -65,9 +65,11 @@ function afficherConfirmation() {
 }
 
 // ---- Envoi du formulaire de contact -----------------------------------------
-// FormSubmit répond parfois en 30 à 100 s (mesuré le 2026-12-02) : sans signe de vie,
-// le visiteur croit que le bouton ne marche pas. Le bouton passe donc tout de suite à
-// « Envoi en cours… », ne peut plus être recliqué, et un mot rassure si ça s'étire.
+// Envoi par le Worker du site (POST /envoyer → courriel à Phil par Cloudflare, < 1 s).
+// Si ça échoue (panne, adresse pas encore vérifiée), secours : envoi classique à
+// FormSubmit, plus lent (de 10 s à 100 s, mesuré le 2026-12-02), d'où le mot rassurant.
+const FORMSUBMIT = "https://formsubmit.co/phil@borealesansgluten.ca";
+
 function initEnvoi() {
   const form = document.querySelector(".contact-form");
   if (!form) return;
@@ -76,28 +78,68 @@ function initEnvoi() {
   const texteBouton = bouton.innerHTML;
   let minuterie = null;
 
-  form.addEventListener("submit", (e) => {
-    if (form.classList.contains("envoi")) { e.preventDefault(); return; }
-    form.classList.add("envoi");
-    bouton.disabled = true;
-    bouton.setAttribute("aria-busy", "true");
-    bouton.innerHTML = '<span class="btn-roue" aria-hidden="true"></span>Envoi en cours…';
-    statut.textContent = "Votre message part. Merci de garder la page ouverte quelques secondes.";
-    statut.hidden = false;
-    minuterie = setTimeout(() => {
-      statut.textContent = "Le service d'envoi est lent en ce moment : votre message suit son cours, merci de patienter. "
-        + "Au besoin, écrivez à phil@borealesansgluten.ca ou appelez au 418 508-4654.";
-    }, 10000);
-  });
-
-  // Retour arrière depuis la page suivante : le formulaire redevient utilisable.
-  window.addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
+  const remettre = () => {
     clearTimeout(minuterie);
     form.classList.remove("envoi");
     bouton.disabled = false;
     bouton.removeAttribute("aria-busy");
     bouton.innerHTML = texteBouton;
+  };
+
+  const secours = () => {
+    statut.textContent = "Votre message part. Merci de garder la page ouverte quelques secondes.";
+    minuterie = setTimeout(() => {
+      statut.textContent = "L'envoi prend plus de temps que prévu : votre message suit son cours, merci de patienter. "
+        + "Au besoin, écrivez à phil@borealesansgluten.ca ou appelez au 418 508-4654.";
+    }, 10000);
+    form.action = FORMSUBMIT;
+    HTMLFormElement.prototype.submit.call(form);
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (form.classList.contains("envoi")) return;
+    form.classList.add("envoi");
+    bouton.disabled = true;
+    bouton.setAttribute("aria-busy", "true");
+    bouton.innerHTML = '<span class="btn-roue" aria-hidden="true"></span>Envoi en cours…';
+    statut.textContent = "";
+    statut.hidden = false;
+
+    let reponse = null;
+    try {
+      const delai = new AbortController();
+      const arret = setTimeout(() => delai.abort(), 15000);
+      reponse = await fetch("/envoyer", {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+        signal: delai.signal,
+      });
+      clearTimeout(arret);
+    } catch {
+      reponse = null;
+    }
+
+    if (reponse && reponse.ok) {
+      remettre();
+      statut.hidden = true;
+      form.reset();
+      afficherConfirmation();
+      return;
+    }
+    if (reponse && reponse.status === 400) {
+      remettre();
+      statut.textContent = "Vérifiez votre nom, votre courriel et votre message, puis réessayez.";
+      return;
+    }
+    secours();
+  });
+
+  // Retour arrière depuis la page de FormSubmit : le formulaire redevient utilisable.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    remettre();
     statut.hidden = true;
   });
 }

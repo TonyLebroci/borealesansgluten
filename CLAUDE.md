@@ -125,20 +125,23 @@ séance photo culinaire serait bénéfique.
 
 ## Formulaire de contact
 
-`contact.html` poste vers FormSubmit.co. **Destination depuis le 2026-11-07 :**
-`phil@borealesansgluten.ca` (boîte Zoho Mail du chef, centre de données canadien `zohocloud.ca` ;
-MX, SPF et DKIM `zmail` posés par Zoho dans GoDaddy, vérifiés le 2026-11-07). Du 2026-10-31 au
-2026-11-07 : le Gmail du chef (`borealesansgluten@gmail.com`). Toute
-nouvelle adresse doit être activée : FormSubmit envoie un courriel de confirmation au premier envoi,
-et rien n'est remis avant le clic. Le champ
-`_honey` est un piège à pourriel (anti-spam), doit rester caché. La confirmation d'envoi est une
-modale centrée (`afficherConfirmation` dans `js/main.js`), déclenchée par `?envoye=1`.
+**Depuis le 2026-12-02 : envoi par le Worker du site** (`src/index.js`, route `POST /envoyer`,
+seule route qui réveille le Worker : `run_worker_first`). Courriel à `phil@borealesansgluten.ca`
+(boîte Zoho du chef) par Cloudflare Email Routing (binding `COURRIEL`), expéditeur
+`formulaire@xn--boralesansgluten-dqb.ca`, `Reply-To` = le client : Phil répond directement.
+Gratuit parce que la destination est une adresse vérifiée du compte (Email Routing activé sur la
+zone punycode, qui n'a aucun autre courriel ; vérification de phil@ envoyée le 2026-12-02).
+Changer d'adresse = l'ajouter (`wrangler email routing addresses create`), la faire vérifier, puis
+modifier `DESTINATION` et `allowed_destination_addresses`.
 
-**FormSubmit est lent par moments** (mesuré le 2026-12-02 : de 0,2 à 100 s avant de répondre) : sans
-signe de vie, on croit que le bouton ne marche pas. D'où `initEnvoi` (`js/main.js`) : au clic, bouton
-« Envoi en cours… » bloqué (pas de double envoi) et mot rassurant après 10 s. `_captcha=false` retire
-la page anglaise « I'm not a robot » de FormSubmit ; le `_honey` suffit contre le pourriel. Si la
-lenteur persiste ou que le pourriel monte : changer de service (Web3Forms) plutôt que d'ajouter du code.
+`js/main.js` (`initEnvoi`) poste en `fetch` (réponse JSON, < 1 s) et affiche la modale
+(`afficherConfirmation`). **Secours FormSubmit** : si `/envoyer` échoue ou dépasse 15 s, le
+formulaire part à FormSubmit (`_next`, `_subject`, `_captcha=false` servent à ça), lent : de 10 à
+100 s mesurés le 2026-12-02, d'où le bouton « Envoi en cours… » et le mot après 10 s. Sans
+JavaScript, `/envoyer` répond par une redirection vers `?envoye=1`, ou 307 vers FormSubmit en cas
+d'échec. Le champ `_honey` est un piège à pourriel, doit rester caché : rempli, le Worker répond
+« ok » sans rien envoyer. Test local : `npx wrangler dev`, les courriels s'écrivent dans
+`.wrangler/tmp/email/` (rien n'est envoyé).
 
 **Ne jamais ajouter de champ lié à la santé au formulaire web.** Les allergies alimentaires sont
 mentionnées comme discutées hors formulaire, directement avec le chef.

@@ -1,16 +1,27 @@
 {
   // Configuration de déploiement pour Cloudflare Workers.
-  // Le site est entièrement statique : aucune étape de compilation.
-  // Tout ce qui se trouve dans public/ est publié tel quel.
+  // Le site est statique (public/, publié tel quel, sans compilation).
+  // Seul POST /envoyer (formulaire de contact) passe par src/index.js.
   "name": "borealesansgluten",
   "compatibility_date": "2026-09-03",
+  "main": "src/index.js",
   "assets": {
     "directory": "./public/",
+    "binding": "ASSETS",
+    // Tout le reste est servi directement, sans réveiller le Worker.
+    "run_worker_first": ["/envoyer"],
 
     // "/menu" sert menu.html, "/menu/" sert menu/index.html.
     "html_handling": "auto-trailing-slash",
 
     // Une URL inexistante affiche public/404.html au lieu d'une page blanche.
     "not_found_handling": "404-page"
-  }
+  },
+
+  // Envoi du formulaire à Phil par Cloudflare Email Routing (adresse vérifiée, gratuit).
+  "send_email": [
+    { "name": "COURRIEL", "allowed_destination_addresses": ["phil@borealesansgluten.ca"] }
+  ],
+
+  "observability": { "enabled": true }
 }
