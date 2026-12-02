@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initReserverEntete();
   initNavMobile();
   initConfirmation();
+  initEnvoi();
   initCarte();
   initMenuDansContact();
   initFaq();
@@ -60,6 +61,44 @@ function afficherConfirmation() {
   backdrop.addEventListener("click", (e) => { if (e.target === backdrop) fermer(); });
   document.addEventListener("keydown", function onEsc(e) {
     if (e.key === "Escape") { fermer(); document.removeEventListener("keydown", onEsc); }
+  });
+}
+
+// ---- Envoi du formulaire de contact -----------------------------------------
+// FormSubmit répond parfois en 30 à 100 s (mesuré le 2026-12-02) : sans signe de vie,
+// le visiteur croit que le bouton ne marche pas. Le bouton passe donc tout de suite à
+// « Envoi en cours… », ne peut plus être recliqué, et un mot rassure si ça s'étire.
+function initEnvoi() {
+  const form = document.querySelector(".contact-form");
+  if (!form) return;
+  const bouton = form.querySelector('button[type="submit"]');
+  const statut = form.querySelector(".form-envoi");
+  const texteBouton = bouton.innerHTML;
+  let minuterie = null;
+
+  form.addEventListener("submit", (e) => {
+    if (form.classList.contains("envoi")) { e.preventDefault(); return; }
+    form.classList.add("envoi");
+    bouton.disabled = true;
+    bouton.setAttribute("aria-busy", "true");
+    bouton.innerHTML = '<span class="btn-roue" aria-hidden="true"></span>Envoi en cours…';
+    statut.textContent = "Votre message part. Merci de garder la page ouverte quelques secondes.";
+    statut.hidden = false;
+    minuterie = setTimeout(() => {
+      statut.textContent = "Le service d'envoi est lent en ce moment : votre message suit son cours, merci de patienter. "
+        + "Au besoin, écrivez à phil@borealesansgluten.ca ou appelez au 418 508-4654.";
+    }, 10000);
+  });
+
+  // Retour arrière depuis la page suivante : le formulaire redevient utilisable.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    clearTimeout(minuterie);
+    form.classList.remove("envoi");
+    bouton.disabled = false;
+    bouton.removeAttribute("aria-busy");
+    bouton.innerHTML = texteBouton;
+    statut.hidden = true;
   });
 }
 

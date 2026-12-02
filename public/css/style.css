@@ -378,6 +378,7 @@ p { margin: 0 0 1em; }
 .galerie-section .gallery-grid { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
+  .btn-roue { animation: none; }
   .plat-carte, .plat-coche::after { transition: none; }
   .plat-carte:hover { transform: none; }
   .resume-liste li.choisi .resume-plat { animation: none; }
@@ -403,6 +404,14 @@ p { margin: 0 0 1em; }
 }
 .form-row input:focus, .form-row select:focus, .form-row textarea:focus { outline: none; border-color: var(--amber); }
 .form-note { color: var(--muted-2); font-size: 0.8rem; margin-top: 6px; }
+.contact-form button:disabled { cursor: progress; opacity: 0.85; }
+.btn-roue {
+  width: 14px; height: 14px; border-radius: 50%; margin-right: 10px;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: tourne 0.8s linear infinite;
+}
+@keyframes tourne { to { transform: rotate(360deg); } }
+.form-envoi { color: var(--amber); font-size: 0.9rem; margin: 0; }
 .contact-infos { border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; background: var(--forest-2); }
 .contact-infos h3 { font-size: 1rem; color: var(--amber); margin-bottom: 14px; }
 .contact-infos dl { margin: 0; }

@@ -134,6 +134,12 @@ et rien n'est remis avant le clic. Le champ
 `_honey` est un piège à pourriel (anti-spam), doit rester caché. La confirmation d'envoi est une
 modale centrée (`afficherConfirmation` dans `js/main.js`), déclenchée par `?envoye=1`.
 
+**FormSubmit est lent par moments** (mesuré le 2026-12-02 : de 0,2 à 100 s avant de répondre) : sans
+signe de vie, on croit que le bouton ne marche pas. D'où `initEnvoi` (`js/main.js`) : au clic, bouton
+« Envoi en cours… » bloqué (pas de double envoi) et mot rassurant après 10 s. `_captcha=false` retire
+la page anglaise « I'm not a robot » de FormSubmit ; le `_honey` suffit contre le pourriel. Si la
+lenteur persiste ou que le pourriel monte : changer de service (Web3Forms) plutôt que d'ajouter du code.
+
 **Ne jamais ajouter de champ lié à la santé au formulaire web.** Les allergies alimentaires sont
 mentionnées comme discutées hors formulaire, directement avec le chef.
 
